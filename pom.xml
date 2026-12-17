@@ -18,12 +18,12 @@
     <modelVersion>4.0.0</modelVersion>
 
 
-    <groupId>com.adobe.aem</groupId>
-    <artifactId>aem-project-archetype</artifactId>
-    <version>58</version>
+    <groupId>io.github.drginm</groupId>
+    <artifactId>aem-react-project-archetype</artifactId>
+    <version>58.1-SNAPSHOT</version>
     <packaging>maven-archetype</packaging>
 
-    <name>AEM Multi-Module Archetype</name>
+    <name>AEM Multi-Module Archetype, React SPA (community fork of 58)</name>
     <description>AEM multi-module archetype.</description>
     <url>https://github.com/adobe/aem-project-archetype/</url>
 
