@@ -191,6 +191,14 @@
             </properties>
         </profile>
 
+        <!-- Only the React SPA project: generates it and runs its full build (front-end and Java tests) -->
+        <profile>
+            <id>it-react</id>
+            <properties>
+                <archetype.test.projectsDirectory>${project.build.testOutputDirectory}/projects/frontend-react</archetype.test.projectsDirectory>
+            </properties>
+        </profile>
+
         <profile>
             <!-- This is the release profile. -->
             <id>release</id>

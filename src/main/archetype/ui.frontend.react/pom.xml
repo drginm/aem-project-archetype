@@ -1,4 +1,4 @@
-#[[<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
  |  Copyright 2020 Adobe Systems Incorporated
  |
@@ -21,18 +21,18 @@
     <!-- P A R E N T  P R O J E C T  D E S C R I P T I O N                      -->
     <!-- ====================================================================== -->
     <parent>
-        <groupId>com.example</groupId>
-        <artifactId>aem-react-spa</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>${groupId}</groupId>
+        <artifactId>${rootArtifactId}</artifactId>
+        <version>${version}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <!-- ====================================================================== -->
     <!-- P R O J E C T  D E S C R I P T I O N                                   -->
     <!-- ====================================================================== -->
-    <artifactId>aem-react-spa.ui.frontend</artifactId>
+    <artifactId>${rootArtifactId}.ui.frontend</artifactId>
     <packaging>pom</packaging>
-    <name>]]#${appTitle}#[[ - UI Frontend</name>
+    <name>${appTitle} - UI Frontend</name>
 
 
     <!-- ====================================================================== -->
@@ -102,5 +102,63 @@
             </plugins>
         </pluginManagement>
     </build>
+#if ( $enableSSR == "y")
+    <profiles>
+        <profile>
+            <id>serverSideRender-runtime</id>
+            
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>com.github.eirslett</groupId>
+                            <artifactId>frontend-maven-plugin</artifactId>
+                            <executions>
+                                <execution>
+                                    <id>npm run test</id>
+                                    <phase>generate-resources</phase>
+                                    <goals>
+                                        <goal>npm</goal>
+                                    </goals>
+                                    <configuration>
+                                        <arguments>test</arguments>
+                                        <environmentVariables>
+                                            <CI>true</CI>
+                                        </environmentVariables>
+                                    </configuration>
+                                </execution>
+                                <execution>
+                                    <id>npm run build</id>
+                                    <phase>generate-resources</phase>
+                                    <goals>
+                                        <goal>npm</goal>
+                                    </goals>
+                                    <configuration>
+                                        <arguments>run build-with-ssr</arguments>
+                                    </configuration>
+                                </execution>
+                                <execution>
+                                    <id>npm run deploy</id>
+                                    <goals>
+                                        <goal>npm</goal>
+                                    </goals>
+                                    <phase>install</phase>
+                                    <configuration>
+                                        <arguments>run deploy-ssr-ioruntime</arguments>
+                                        
+                                        <environmentVariables>
+                                            <AIO_RUNTIME_NAMESPACE>${aio.runtime.namespace}</AIO_RUNTIME_NAMESPACE>
+                                            <AIO_RUNTIME_AUTH>${aio.runtime.auth}</AIO_RUNTIME_AUTH>
+                                        </environmentVariables>
+                                    </configuration>
+                                </execution>
+                            
+                            </executions>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+    </profiles>
+#end
 </project>
-]]#
