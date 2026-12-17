@@ -55,7 +55,6 @@
         <module>dispatcher.ams</module>
         <module>dispatcher.cloud</module>
         <module>ui.frontend.general</module>
-        <module>ui.frontend.angular</module>
         <module>ui.frontend.react</module>
         <module>ui.tests</module>
     </modules>

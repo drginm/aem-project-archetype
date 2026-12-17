@@ -11,7 +11,7 @@ def uiTestPackage = new File(rootDir, "ui.tests")
 
 def coreBundle = new File(rootDir, "core")
 def rootPom = new File(rootDir, "pom.xml")
-def frontendModules = ["general", "angular", "react"]
+def frontendModules = ["general", "react"]
 
 def singleCountry = request.getProperties().get("singleCountry")
 def appId =  request.getProperties().get("appId")
