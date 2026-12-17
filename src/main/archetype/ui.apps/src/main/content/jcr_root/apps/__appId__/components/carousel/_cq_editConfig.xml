@@ -1,4 +1,19 @@
+#if ( $frontendModule == "react" )
+#[[<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    cq:inherit="{Boolean}true"
+    jcr:primaryType="cq:EditConfig">
+    <cq:dropTargets jcr:primaryType="nt:unstructured">
+        <container
+            jcr:primaryType="cq:DropTargetConfig"
+            accept="[.*]"
+            groups="[]]#${appTitle}#[[ - Content]"
+            propertyName="."/>
+    </cq:dropTargets>
+</jcr:root>]]#
+#else
 <?xml version="1.0" encoding="UTF-8"?>
 <jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
     cq:inherit="{Boolean}true"
     jcr:primaryType="cq:EditConfig"/>
+#end

@@ -38,6 +38,41 @@ def confFolder = new File("$uiContentPackage/src/main/content/jcr_root/conf/$app
 def contentFolder = new File("$uiContentPackage/src/main/content/jcr_root/content/$appId")
 def varFolder = new File("$uiContentPackage/src/main/content/jcr_root/var")
 
+// React SPA fork: the React front end is maintained for one setup only. AEM 6.5 LTS is a build
+// profile of the generated project (mvn clean install -Daem.target=lts), not a separate aemVersion.
+if (frontendModule == "react") {
+    if (aemVersion != "cloud") {
+        throw new RuntimeException("frontendModule=react needs aemVersion=cloud. For AEM 6.5 LTS, build the generated project with -Daem.target=lts.")
+    }
+    if (enableSSR == "y") {
+        throw new RuntimeException("frontendModule=react doesn't support enableSSR=y in this archetype.")
+    }
+    if (precompiledScripts == "y") {
+        throw new RuntimeException("frontendModule=react doesn't support precompiledScripts=y in this archetype.")
+    }
+} else {
+    // The React components (Sling Model, component node, React code) exist only in React projects
+    def reactPackageFolder = javaPackage.replaceAll("\\.", "/")
+    for (def name in ["BasicContainer", "Carousel", "Disclosure", "ProfileCard"]) {
+        def model = new File(rootDir, "core/src/main/java/$reactPackageFolder/core/models/${name}Model.java")
+        assert !model.exists() || model.delete()
+        def test = new File(rootDir, "core/src/test/java/$reactPackageFolder/core/models/${name}ModelTest.java")
+        assert !test.exists() || test.delete()
+    }
+    for (def name in ["basiccontainer", "disclosure", "profilecard"]) {
+        assert new File("$appsFolder/components/$name").deleteDir()
+    }
+    // The carousel stays the Core Components proxy: drop the files the React container adds
+    assert new File("$appsFolder/components/carousel/_cq_dialog").deleteDir()
+    assert new File("$appsFolder/components/carousel/cq:template").deleteDir()
+    def carouselHtl = new File("$appsFolder/components/carousel/carousel.html")
+    assert !carouselHtl.exists() || carouselHtl.delete()
+    // SPA Editor nodes the 57 template kept in every project (58 removed them): React projects only
+    for (def path in ["spa", "remotepage", "remotepagenext", "accordion/new", "carousel/new", "container/new", "tabs/new"]) {
+        assert new File("$appsFolder/components/$path").deleteDir()
+    }
+}
+
 if (aemVersion.startsWith("6.4")){
     // remove json config files with ~ in naming as they are not compatible with 6.4.8.2
     assert new File("$configFolder/config/org.apache.sling.commons.log.LogManager.factory.config~${appId}.cfg.json").delete()

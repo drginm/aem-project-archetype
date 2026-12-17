@@ -299,10 +299,12 @@ Require-Capability: osgi.extender;filter:="(&(osgi.extender=sling.scripting)(ver
         </dependency>
 
 #else
+#if ( $frontendModule != "react" )
         <dependency>
             <groupId>com.adobe.aem</groupId>
             <artifactId>aem-sdk-api</artifactId>
         </dependency>
+#end
 #end
 
 #if ( $includeCif == "y" )
@@ -368,4 +370,35 @@ Require-Capability: osgi.extender;filter:="(&(osgi.extender=sling.scripting)(ver
             <scope>provided</scope>
         </dependency>
     </dependencies>
+#if ( $frontendModule == "react" )
+#[[    <!-- Target AEM: Cloud Service SDK by default; AEM 6.5 LTS with -Daem.target=lts -->
+    <profiles>
+        <profile>
+            <id>cloud</id>
+            <activation><property><name>aem.target</name><value>!lts</value></property></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>com.adobe.aem</groupId>
+                    <artifactId>aem-sdk-api</artifactId>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>lts</id>
+            <activation><property><name>aem.target</name><value>lts</value></property></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>com.adobe.aem</groupId>
+                    <artifactId>uber-jar</artifactId>
+                    <classifier>apis</classifier>
+                </dependency>
+                <dependency>
+                    <groupId>com.adobe.cq</groupId>
+                    <artifactId>core.wcm.components.core</artifactId>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>]]#
+#end
 </project>

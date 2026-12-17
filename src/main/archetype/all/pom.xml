@@ -130,7 +130,7 @@
                         </embedded>
 #end
 #end
-#if ( $includeExamples == "y" )
+#if ( $includeExamples == "y" && $frontendModule != "react" )
                         <embedded>
                             <groupId>com.adobe.cq</groupId>
                             <artifactId>core.wcm.components.examples.ui.config</artifactId>
@@ -236,7 +236,7 @@
                     </execution>
                 </executions>
             </plugin>
-#if ( $aemVersion == "cloud" )
+#if ( $aemVersion == "cloud" && $frontendModule != "react" )
             <plugin>
                 <groupId>com.adobe.aem</groupId>
                 <artifactId>aemanalyser-maven-plugin</artifactId>
@@ -334,6 +334,80 @@
             </dependencies>
         </profile>
 #end
+#if ( $frontendModule == "react" )
+#[[        <!-- Target AEM: Cloud Service SDK by default; AEM 6.5 LTS with -Daem.target=lts -->
+        <profile>
+            <id>cloud</id>
+            <activation><property><name>aem.target</name><value>!lts</value></property></activation>
+            <build>
+                <plugins>
+                    <!-- The AEM analyser checks bundles against the Cloud Service SDK; Cloud only -->
+                    <plugin>
+                        <groupId>com.adobe.aem</groupId>
+                        <artifactId>aemanalyser-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>aem-analyser</id>
+                                <goals>
+                                    <goal>project-analyse</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>lts</id>
+            <activation><property><name>aem.target</name><value>lts</value></property></activation>
+            <build>
+                <plugins>
+                    <!-- Cloud Service ships Core Components; on AEM 6.5 LTS the project embeds them -->
+                    <plugin>
+                        <groupId>org.apache.jackrabbit</groupId>
+                        <artifactId>filevault-package-maven-plugin</artifactId>
+                        <configuration>
+                            <embeddeds combine.children="append">
+                                <embedded>
+                                    <groupId>com.adobe.cq</groupId>
+                                    <artifactId>core.wcm.components.core</artifactId>
+                                    <target>/apps/]]#${appId}#[[-vendor-packages/application/install</target>
+                                </embedded>
+                                <embedded>
+                                    <groupId>com.adobe.cq</groupId>
+                                    <artifactId>core.wcm.components.content</artifactId>
+                                    <type>zip</type>
+                                    <target>/apps/]]#${appId}#[[-vendor-packages/application/install</target>
+                                </embedded>
+                                <embedded>
+                                    <groupId>com.adobe.cq</groupId>
+                                    <artifactId>core.wcm.components.config</artifactId>
+                                    <type>zip</type>
+                                    <target>/apps/]]#${appId}#[[-vendor-packages/application/install</target>
+                                </embedded>
+                            </embeddeds>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+            <dependencies>
+                <dependency>
+                    <groupId>com.adobe.cq</groupId>
+                    <artifactId>core.wcm.components.core</artifactId>
+                </dependency>
+                <dependency>
+                    <groupId>com.adobe.cq</groupId>
+                    <artifactId>core.wcm.components.content</artifactId>
+                    <type>zip</type>
+                </dependency>
+                <dependency>
+                    <groupId>com.adobe.cq</groupId>
+                    <artifactId>core.wcm.components.config</artifactId>
+                    <type>zip</type>
+                </dependency>
+            </dependencies>
+        </profile>
+]]##end
     </profiles>
 
     <!-- ====================================================================== -->
@@ -440,7 +514,7 @@
       </dependency>
       #end
 #end
-#if ( $includeExamples == "y" )
+#if ( $includeExamples == "y" && $frontendModule != "react" )
         <dependency>
             <groupId>com.adobe.cq</groupId>
             <artifactId>core.wcm.components.examples.ui.config</artifactId>

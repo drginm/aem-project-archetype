@@ -491,6 +491,15 @@
                 />
             </spa>
 #end
+#if ( $frontendModule == "react" )
+            <basiccontainer jcr:primaryType="nt:unstructured">
+                <policy_title_text
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Basic Container: Title and Text"
+                    sling:resourceType="wcm/core/components/policy/policy"
+                    components="[/apps/${appId}/components/title,/apps/${appId}/components/text]"/>
+            </basiccontainer>
+#end
 #if ( $includeCif == "y" )
             <commerce jcr:primaryType="nt:unstructured">
                 <productlist jcr:primaryType="nt:unstructured">
@@ -797,7 +806,7 @@
         <foundation jcr:primaryType="nt:unstructured">
             <components jcr:primaryType="nt:unstructured">
                 <responsivegrid jcr:primaryType="nt:unstructured">
-    #if ( $isSpaProject )                
+#if ( $isSpaProject )
                     <spa-default
                         jcr:description="Includes only SPA-Enabled components."
                         jcr:primaryType="nt:unstructured"
@@ -806,7 +815,7 @@
                         components="[group:${appTitle} - Content]">
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                     </spa-default>
-    #end
+#end
     #if ( ($includeForms == "y" or $includeFormsenrollment == "y" or $includeFormscommunications == "y") and $aemVersion == "cloud")
                     <afpolicy
                             jcr:description="Policy of the Adaptive Form"

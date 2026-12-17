@@ -1,4 +1,4 @@
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#[[/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  ~ Copyright 2020 Adobe Systems Incorporated
  ~
  ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,10 +20,12 @@ import './Container/Container';
 import './ExperienceFragment/ExperienceFragment';
 
 import {MapTo} from '@adobe/aem-react-editable-components';
+import Carousel from './Carousel/Carousel';
+import BasicContainer from './BasicContainer/BasicContainer';
+import ProfileCard, {ProfileCardEditConfig} from './ProfileCard/ProfileCard';
+// Disclosure maps itself with MapTo inside its own file (lesson 12.4).
+import './Disclosure/Disclosure';
 
-import {
-    CarouselV1IsEmptyFn
-} from '@adobe/aem-core-components-react-spa/dist/isEmptyFunctions';
 
 import {
     TitleV2IsEmptyFn
@@ -52,28 +54,34 @@ const LazyTextComponent = withAsyncImport(() => import(`./Text/Text`));
 
 //lazyload / code splitting examples of external components
 const TitleV2 = withAsyncImport(() => import(`@adobe/aem-core-components-react-base/dist/authoring/title/v2/TitleV2`));
-const CarouselV1 = withAsyncImport(() => import(`@adobe/aem-core-components-react-spa/dist/container/carousel/v1/CarouselV1`));
 
 
-MapTo('${appId}/components/download')(DownloadV1, {isEmpty: DownloadV1IsEmptyFn});
-MapTo('${appId}/components/list')(ListV2, {isEmpty: ListV2IsEmptyFn});
-MapTo('${appId}/components/separator')(SeparatorV1, {isEmpty: SeparatorV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/download')(DownloadV1, {isEmpty: DownloadV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/list')(ListV2, {isEmpty: ListV2IsEmptyFn});
+MapTo(']]#${appId}#[[/components/separator')(SeparatorV1, {isEmpty: SeparatorV1IsEmptyFn});
 
-MapTo('${appId}/components/button')(ButtonV1, {isEmpty: ButtonV1IsEmptyFn});
-MapTo('${appId}/components/teaser')(TeaserV1, {isEmpty: TeaserV1IsEmptyFn});
-MapTo('${appId}/components/image')(ImageV2, {isEmpty: ImageV2IsEmptyFn});
-MapTo('${appId}/components/title')(TitleV2, {isEmpty: TitleV2IsEmptyFn});
-
-
-MapTo('${appId}/components/breadcrumb')(BreadCrumbV2, {isEmpty: BreadCrumbV2IsEmptyFn});
-MapTo('${appId}/components/navigation')(NavigationV1);
-MapTo('${appId}/components/languagenavigation')(LanguageNavigationV1);
+MapTo(']]#${appId}#[[/components/button')(ButtonV1, {isEmpty: ButtonV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/teaser')(TeaserV1, {isEmpty: TeaserV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/image')(ImageV2, {isEmpty: ImageV2IsEmptyFn});
+MapTo(']]#${appId}#[[/components/title')(TitleV2, {isEmpty: TitleV2IsEmptyFn});
 
 
-MapTo('${appId}/components/tabs')(TabsV1, {isEmpty: TabsV1IsEmptyFn});
-MapTo('${appId}/components/accordion')(AccordionV1, {isEmpty: AccordionV1IsEmptyFn});
-MapTo('${appId}/components/carousel')(CarouselV1, {isEmpty: CarouselV1IsEmptyFn});
-MapTo('${appId}/components/container')(ContainerV1, {isEmpty: ContainerV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/breadcrumb')(BreadCrumbV2, {isEmpty: BreadCrumbV2IsEmptyFn});
+MapTo(']]#${appId}#[[/components/navigation')(NavigationV1);
+MapTo(']]#${appId}#[[/components/languagenavigation')(LanguageNavigationV1);
+
+
+MapTo(']]#${appId}#[[/components/tabs')(TabsV1, {isEmpty: TabsV1IsEmptyFn});
+MapTo(']]#${appId}#[[/components/accordion')(AccordionV1, {isEmpty: AccordionV1IsEmptyFn});
+// Custom containers (see components/Carousel and components/BasicContainer).
+// isEmpty drives the "Drag components here" placeholder in the SPA Editor.
+const isEmptyContainer = (props) => !props || !props.cqItemsOrder || props.cqItemsOrder.length === 0;
+MapTo(']]#${appId}#[[/components/carousel')(Carousel, {emptyLabel: 'Carousel', isEmpty: isEmptyContainer});
+MapTo(']]#${appId}#[[/components/basiccontainer')(BasicContainer, {emptyLabel: 'Basic Container', isEmpty: isEmptyContainer});
+MapTo(']]#${appId}#[[/components/container')(ContainerV1, {isEmpty: ContainerV1IsEmptyFn});
+
+// Leaf component: dialog -> JCR -> ProfileCardModel -> model.json -> props.
+MapTo(']]#${appId}#[[/components/profilecard')(ProfileCard, ProfileCardEditConfig);
 
 
 //lazy load of internal component (hello world)
@@ -91,4 +99,4 @@ const TextEditConfig = {
     }
 };
 
-MapTo('${appId}/components/text')(LazyTextComponent, TextEditConfig);
+MapTo(']]#${appId}#[[/components/text')(LazyTextComponent, TextEditConfig);]]#
