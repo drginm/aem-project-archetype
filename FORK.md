@@ -12,17 +12,19 @@ projects.
 
 Archetype 57's React project, upgraded:
 
-- Java 21, Node 26 / npm 11, react-scripts 5 (webpack 5, no `--openssl-legacy-provider`), the latest
-  1.x SPA SDK (`@adobe/aem-react-editable-components` 1.1.11, `@adobe/aem-spa-page-model-manager`
-  1.4.4), React 16.14 (the React Core Components packages need it), Core Components 2.34.0.
+- Java 21, Node 26 / npm 11, React 19, webpack 5, Jest 30 + Testing Library, Core Components 2.34.0.
+- The latest 1.x SPA SDK: `@adobe/aem-react-editable-components` 1.1.11. Not 2.x: it has no
+  `Container` class, which Basic Container and Carousel extend.
+- `overrides` in `package.json`: Adobe's SPA packages declare React 16, so running them on React 19 is
+  this fork's choice, not a combination Adobe documents for 1.x. The others pin patched build tools.
+- `npm run build` ends with `utils/check-bundle.js`, which starts the built bundle and fails if it renders
+  nothing. Keep it: webpack 5.114's built-in minifier broke this bundle with no error and passing unit
+  tests, which is why `webpack.config.js` asks for Terser by name.
 - Two targets in one project: AEM as a Cloud Service SDK (default) and **AEM 6.5 LTS** with
   `mvn clean install -Daem.target=lts` (uber-jar `apis`, embedded Core Components).
 - Four components, each with a Sling Model, a component node and React code:
   **Basic Container** and **Carousel** (SPA containers), **Profile Card** (every dialog value shape:
   string, boolean, list, list of objects) and **Disclosure** (local state with `useState`).
-- Scripts run react-scripts through CRACO (`craco.config.js`), so ESM packages that import
-  `react/jsx-runtime` (Radix, shadcn/ui) build on React 16. Without such packages the built bundle is
-  byte-identical to plain react-scripts.
 - Archetype 58's own changes (Oak index management, Dispatcher filters, package types).
 
 Every other option (`general`, `none`, CIF, Forms, AEM 6.5) generates exactly what Adobe's 58 does.

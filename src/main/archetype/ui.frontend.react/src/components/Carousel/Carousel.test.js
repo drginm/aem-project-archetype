@@ -1,9 +1,5 @@
-#[[import React from 'react';
-import Enzyme, { mount } from 'enzyme';
-import Adapter from 'enzyme-adapter-react-16';
+#[[import { act, fireEvent, render } from '@testing-library/react';
 import Carousel from './Carousel';
-
-Enzyme.configure({ adapter: new Adapter() });
 
 // Three slides, 1 s interval, outside the editor (autoplay is off while authoring).
 const base = {
@@ -17,42 +13,44 @@ describe('Carousel autoplay reads the prop, not a copy in state', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  const active = (w) => w.find('Carousel').instance().state.activeIndex;
+  // One act per step, so React renders between two ticks as it does in a browser.
+  const wait = (ms) => {
+    for (let left = ms; left > 0; left -= 500) {
+      act(() => jest.advanceTimersByTime(500));
+    }
+  };
+  const active = ({ getAllByRole }) =>
+    getAllByRole('tab').findIndex((tab) => tab.className.includes('--active'));
 
   it('advances when mounted with autoplay on', () => {
-    const w = mount(<Carousel {...base} autoplay={true} />);
-    jest.advanceTimersByTime(2500);
-    expect(active(w)).toBe(2);
-    w.unmount();
+    const view = render(<Carousel {...base} autoplay={true} />);
+    wait(2500);
+    expect(active(view)).toBe(2);
   });
 
   it('advances when an author switches autoplay on after render', () => {
-    const w = mount(<Carousel {...base} autoplay={false} />);
-    jest.advanceTimersByTime(2500);
-    expect(active(w)).toBe(0);
-    w.setProps({ autoplay: true });
-    jest.advanceTimersByTime(2500);
-    expect(active(w)).toBe(2);
-    w.unmount();
+    const view = render(<Carousel {...base} autoplay={false} />);
+    wait(2500);
+    expect(active(view)).toBe(0);
+    view.rerender(<Carousel {...base} autoplay={true} />);
+    wait(2500);
+    expect(active(view)).toBe(2);
   });
 
-  it('keeps only the visitor choice in state: pause stops, play restarts', () => {
-    const w = mount(<Carousel {...base} autoplay={true} />);
-    expect(w.find('Carousel').instance().state.autoPlay).toBeUndefined();
-    w.find('button[aria-label="Pause"]').simulate('click');
-    jest.advanceTimersByTime(2500);
-    expect(active(w)).toBe(0);
-    w.find('button[aria-label="Play"]').simulate('click');
-    jest.advanceTimersByTime(1500);
-    expect(active(w)).toBe(1);
-    w.unmount();
+  it('pause stops it and play restarts it', () => {
+    const view = render(<Carousel {...base} autoplay={true} />);
+    fireEvent.click(view.getByLabelText('Pause'));
+    wait(2500);
+    expect(active(view)).toBe(0);
+    fireEvent.click(view.getByLabelText('Play'));
+    wait(1500);
+    expect(active(view)).toBe(1);
   });
 
   it('never plays in the editor', () => {
-    const w = mount(<Carousel {...base} autoplay={true} isInEditor={true} />);
-    jest.advanceTimersByTime(2500);
-    expect(active(w)).toBe(0);
-    w.unmount();
+    const view = render(<Carousel {...base} autoplay={true} isInEditor={true} />);
+    wait(2500);
+    expect(active(view)).toBe(0);
   });
 });
 ]]#

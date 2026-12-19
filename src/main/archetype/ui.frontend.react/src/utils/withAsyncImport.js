@@ -14,35 +14,26 @@
  *  limitations under the License.
  */
 
-//@ts-nocheck
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 
-import universal from 'react-universal-component';
+const ErrorMessage = () => <div>Error loading chunks!</div>;
 
-const withProps = (Component, props) => {
-    return function (matchProps) {
-        return <Component {...props} {...matchProps} />
-    }
-};
-
-const ErrorMessage = () => {
-    return (
-        <div>Error loading chunks!</div>
-    )
-};
-
-const ComponentBlockSkeleton = (props) => (
-    <div className="loading-skeleton loading-skeleton__block" style={{height: props.skeletonHeight ? props.skeletonHeight : '50px'}}/>
+const Skeleton = () => (
+    <div className="loading-skeleton loading-skeleton__block" style={{ height: 1000 }} />
 );
 
-const FallbackComponent = withProps(ComponentBlockSkeleton, {skeletonHeight: 1000});
+/**
+ * Loads a component in its own chunk. A chunk that fails to load shows a message in its place;
+ * without the catch, React would unmount the whole page.
+ */
+export const withAsyncImport = (asyncImport, Fallback = Skeleton) => {
+    const LazyComponent = lazy(() => asyncImport().catch(() => ({ default: ErrorMessage })));
 
-
-export const withAsyncImport = (asyncImport,
-                                loadingComponent = FallbackComponent) =>
-    universal(asyncImport, {
-        loading: loadingComponent,
-        error: ErrorMessage
-    });
+    return (props) => (
+        <Suspense fallback={<Fallback />}>
+            <LazyComponent {...props} />
+        </Suspense>
+    );
+};
 
 export default withAsyncImport;

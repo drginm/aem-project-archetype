@@ -3,56 +3,79 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "craco start",
-    "build": "craco build && clientlib --verbose",
-    "test": "craco test",
-    "eject": "react-scripts eject",
-    "sync": "aemsync -d -w ../ui.apps/src/main/content"
+    "start": "webpack serve --mode development --open",
+    "build": "webpack --mode production && node utils/check-bundle.js && clientlib --verbose",
+    "test": "jest",
+    "sync": "aemsync -w ../ui.apps/src/main/content"
   },
   "dependencies": {
     "@adobe/aem-core-components-react-base": "1.1.8",
     "@adobe/aem-core-components-react-spa": "1.2.0",
     "@adobe/aem-react-editable-components": "1.1.11",
     "@adobe/aem-spa-component-mapping": "1.1.1",
-    "@adobe/aem-spa-page-model-manager": "1.4.4",
-    "custom-event-polyfill": "^1.0.7",
+    "@adobe/aem-spa-page-model-manager": "1.5.0",
     "history": "^4.10.1",
-    "react": "16.14.0",
-    "react-app-polyfill": "^3.0.0",
-    "react-dom": "16.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-router-dom": "^5.3.4",
-    "react-universal-component": "^4.5.0",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
-    "@craco/craco": "^7.1.0",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^12.1.5",
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.0",
+    "@babel/preset-react": "^7.28.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "aem-clientlib-generator": "^2.0.4",
-    "aemsync": "^4.0.0",
-    "enzyme": "^3.11.0",
-    "enzyme-adapter-react-16": "^1.15.8",
-    "react-scripts": "5.0.1",
-    "react-test-renderer": "16.14.0",
-    "sinon": "^17.0.1"
+    "aemsync": "^5.2.6",
+    "babel-jest": "^30.5.2",
+    "babel-loader": "^10.1.1",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.5",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "html-webpack-plugin": "^5.6.8",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "jsdom": "^26.1.0",
+    "mini-css-extract-plugin": "^2.10.2",
+    "style-loader": "^4.0.0",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.1"
   },
-  "proxy": "http://localhost:4502",
+  "overrides": {
+    "@adobe/aem-react-editable-components": {
+      "react": "$react",
+      "react-dom": "$react-dom",
+      "@adobe/aem-spa-page-model-manager": "$@adobe/aem-spa-page-model-manager"
+    },
+    "@adobe/aem-core-components-react-base": {
+      "react": "$react"
+    },
+    "@adobe/aem-core-components-react-spa": {
+      "react": "$react"
+    },
+    "css-what": "^8.1.0",
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18",
+    "test-exclude": "^8.0.0"
+  },
   "browserslist": [
     "defaults"
   ],
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "overrides": {
-    "cheerio": "1.0.0-rc.12"
-  },
   "jest": {
-    "transformIgnorePatterns": [
-      "/node_modules/(?!(sanitize-html|htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)/)"
+    "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": [
+      "<rootDir>/src/setupTests.js"
     ],
     "moduleNameMapper": {
-      "^entities/(decode|escape)$": "<rootDir>/node_modules/sanitize-html/node_modules/entities/dist/$1.js"
-    }
+      "\\.css$": "<rootDir>/utils/style-stub.js"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(sanitize-html|htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)/)"
+    ]
   }
 }
 ]]#

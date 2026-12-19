@@ -1,4 +1,4 @@
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#[[/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  ~ Copyright 2020 Adobe Systems Incorporated
  ~
  ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,251 +14,57 @@
  ~ limitations under the License.
  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 
-import { ModelManager } from '@adobe/aem-spa-page-model-manager';
-import { configure, shallow } from 'enzyme';
-import Adapter from 'enzyme-adapter-react-16';
-import React, { Component } from 'react';
-import ReactDOM from 'react-dom';
-import { Route } from 'react-router';
-import { BrowserRouter, MemoryRouter } from 'react-router-dom';
-import ShallowRenderer from 'react-test-renderer/shallow';
-import sinon from 'sinon';
-import { CompositeComponent, withRoute } from './RouteHelper';
+import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { withRoute } from './RouteHelper';
 
-configure({ adapter: new Adapter() });
+const Content = ({ cqModel, match }) => (
+  <div className="route-content" data-title={cqModel && cqModel.title} data-match={match && match.url} />
+);
 
-describe('RouterHelper ->', () => {
-  const ROUTE_CONTENT_CLASS_NAME = 'route-content';
-  const ROOT_NODE_CLASS_NAME = 'route-node';
-  const PAGE_TITLE = 'Page Title Test';
-  const CUSTOM_ROUTE_PATH = '/content/custom';
-  const CUSTOM_ROUTE_PATH_2 = '/content/custom/2';
-  const CUSTOM_ROUTE_PATH_ALIAS_2 = '/custom2';
+const renderAt = (url, props, extension) => {
+  const Routed = withRoute(Content, extension);
+  const { container } = render(
+    <MemoryRouter initialEntries={[url]}>
+      <Routed {...props} />
+    </MemoryRouter>
+  );
+  return container.querySelector('.route-content');
+};
 
-  const PROPS_INLINE_SNAPSHOT = `
-<Router
-  history={
-    Object {
-      "action": "POP",
-      "block": [Function],
-      "createHref": [Function],
-      "go": [Function],
-      "goBack": [Function],
-      "goForward": [Function],
-      "length": 1,
-      "listen": [Function],
-      "location": Object {
-        "hash": "",
-        "pathname": "/",
-        "search": "",
-        "state": undefined,
-      },
-      "push": [Function],
-      "replace": [Function],
-    }
-  }
->
-  <CompositeRoute
-    cqModel={
-      Object {
-        "path": "/content/page/path",
-        "title": "Page Title Test",
-      }
-    }
-  />
-</Router>
-`;
+describe('withRoute ->', () => {
+  const cqPath = '/content/custom';
+  const cqModel = { title: 'Page Title Test' };
 
-  const PATH_AND_PROPS_INLINE_SNAPSHOT = `
-<Router
-  history={
-    Object {
-      "action": "POP",
-      "block": [Function],
-      "createHref": [Function],
-      "go": [Function],
-      "goBack": [Function],
-      "goForward": [Function],
-      "length": 1,
-      "listen": [Function],
-      "location": Object {
-        "hash": "",
-        "pathname": "/",
-        "search": "",
-        "state": undefined,
-      },
-      "push": [Function],
-      "replace": [Function],
-    }
-  }
->
-  <CompositeRoute
-    cqModel={
-      Object {
-        "path": "/content/page/path",
-        "title": "Page Title Test",
-      }
-    }
-    cqPath="${CUSTOM_ROUTE_PATH}"
-  />
-</Router>
-`;
-
-  let rootNode;
-
-  class RouteContent extends Component {
-    render() {
-      return (
-        <div
-          data-title={this.props.cqModel && this.props.cqModel.title}
-          className={ROUTE_CONTENT_CLASS_NAME}
-        />
-      );
-    }
-  }
-
-  let sandbox = sinon.createSandbox();
-
-  beforeEach(() => {
-    sandbox
-      .stub(ModelManager, 'getData')
-      .withArgs({ pagePath: CUSTOM_ROUTE_PATH })
-      .resolves({})
-      .withArgs({ pagePath: CUSTOM_ROUTE_PATH_2 })
-      .resolves({})
-      .withArgs({ pagePath: CUSTOM_ROUTE_PATH_ALIAS_2 })
-      .resolves({});
-
-    rootNode = document.createElement('div');
-    rootNode.className = ROOT_NODE_CLASS_NAME;
-    document.body.appendChild(rootNode);
+  it('should render the component without a route when there is no cqPath', () => {
+    const content = renderAt('/anywhere', { cqModel });
+    expect(content).toHaveAttribute('data-title', 'Page Title Test');
+    expect(content).not.toHaveAttribute('data-match');
   });
 
-  afterEach(() => {
-    window.location.hash = '';
-
-    if (rootNode) {
-      document.body.removeChild(rootNode);
-    }
-
-    sandbox.restore();
+  it('should pass both its own props and the route props', () => {
+    const content = renderAt(cqPath, { cqPath, cqModel });
+    expect(content).toHaveAttribute('data-title', 'Page Title Test');
+    expect(content).toHaveAttribute('data-match', cqPath);
   });
 
-  describe('withRoute ->', () => {
-    it('should render the wrapped component without error', () => {
-      const cqModel = {
-        path: '/content/page/path',
-        title: PAGE_TITLE
-      };
+  it.each(['/content/custom', '/content/custom.html', '/editor.html/content/custom.html'])(
+    'should match %s',
+    (url) => {
+      expect(renderAt(url, { cqPath })).not.toBeNull();
+    }
+  );
 
-      let WrappedComponent = withRoute(RouteContent);
-      ReactDOM.render(
-        <BrowserRouter>
-          <WrappedComponent cqModel={cqModel} />
-        </BrowserRouter>,
-        rootNode
-      );
+  it.each(['/content/other.html', '/content/custom/child.html', '/content/custom.json'])(
+    'should not match %s',
+    (url) => {
+      expect(renderAt(url, { cqPath })).toBeNull();
+    }
+  );
 
-      expect(
-        rootNode.querySelector('.' + ROUTE_CONTENT_CLASS_NAME)
-      ).not.toBeNull();
-    });
-
-    it('should render the correct component', () => {
-      const wrapper = shallow(<withRoute />);
-      const pathMap = wrapper.find(Route).reduce((pathMap, route) => {
-        const routeProps = route.props();
-        pathMap[routeProps.path] = routeProps.component;
-        return pathMap;
-      }, {});
-
-      expect(pathMap['/content/page/path']).toBe(CompositeComponent);
-    });
-
-    it('should set the extension to the route URL', () => {
-      const cqModel = {
-        path: '/content/page/path',
-        title: PAGE_TITLE
-      };
-
-      let WrappedComponent = withRoute(RouteContent, 'extension');
-
-      const renderer = new ShallowRenderer();
-      renderer.render(
-        <BrowserRouter>
-          <WrappedComponent cqPath={CUSTOM_ROUTE_PATH} cqModel={cqModel} />
-        </BrowserRouter>
-      );
-      const result = renderer.getRenderOutput();
-
-      expect(result).toMatchInlineSnapshot(PATH_AND_PROPS_INLINE_SNAPSHOT);
-    });
-
-    it('should render page without extension', () => {
-      let WrappedComponent = withRoute(RouteContent);
-      ReactDOM.render(
-        <MemoryRouter initialEntries={[CUSTOM_ROUTE_PATH]}>
-          <WrappedComponent cqPath={CUSTOM_ROUTE_PATH} />
-        </MemoryRouter>,
-        rootNode
-      );
-
-      expect(
-        rootNode.querySelector('.' + ROUTE_CONTENT_CLASS_NAME)
-      ).toBeTruthy();
-    });
-
-    it('should encapsulate and hide the wrapped component in a route', () => {
-      const cqModel = {
-        path: '/content/page/path',
-        title: PAGE_TITLE
-      };
-
-      let WrappedComponent = withRoute(RouteContent);
-      ReactDOM.render(
-        <BrowserRouter>
-          <WrappedComponent cqPath={'path/test'} cqModel={cqModel} />
-        </BrowserRouter>,
-        rootNode
-      );
-
-      expect(rootNode.querySelector('.' + ROUTE_CONTENT_CLASS_NAME)).toBeNull();
-    });
-
-    it('should set the correct props in route', () => {
-      const cqModel = {
-        path: '/content/page/path',
-        title: PAGE_TITLE
-      };
-
-      const renderer = new ShallowRenderer();
-      let WrappedComponent = withRoute(RouteContent);
-      renderer.render(
-        <BrowserRouter>
-          <WrappedComponent cqModel={cqModel} />
-        </BrowserRouter>
-      );
-      const result = renderer.getRenderOutput();
-
-      expect(result).toMatchInlineSnapshot(PROPS_INLINE_SNAPSHOT);
-    });
-
-    it('should set the correct path and props in route', () => {
-      const cqModel = {
-        path: '/content/page/path',
-        title: PAGE_TITLE
-      };
-
-      const renderer = new ShallowRenderer();
-      let WrappedComponent = withRoute(RouteContent);
-      renderer.render(
-        <BrowserRouter>
-          <WrappedComponent cqPath={CUSTOM_ROUTE_PATH} cqModel={cqModel} />
-        </BrowserRouter>
-      );
-      const result = renderer.getRenderOutput();
-
-      expect(result).toMatchInlineSnapshot(PATH_AND_PROPS_INLINE_SNAPSHOT);
-    });
+  it('should use the given extension', () => {
+    expect(renderAt('/content/custom.extension', { cqPath }, 'extension')).not.toBeNull();
+    expect(renderAt('/content/custom.html', { cqPath }, 'extension')).toBeNull();
   });
 });
+]]#

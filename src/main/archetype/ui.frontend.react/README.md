@@ -1,6 +1,6 @@
 #set($hash = '#')${hash} Frontend Build: React App
 
-This project was bootstrapped with [`create-react-app`](https://github.com/facebook/create-react-app).
+React 19, bundled with webpack 5 (`webpack.config.js`) and tested with Jest and Testing Library.
 
 This application is built to consume the AEM model of a site. It will automatically generate the layout using the helper components from the [`@adobe/aem-react-editable-components`](https://www.npmjs.com/package/@adobe/aem-react-editable-components) package.
 
@@ -25,17 +25,24 @@ If you are getting errors related to CORS, you might want to configure AEM as fo
 
 ${hash}${hash}${hash} `npm test`
 
-Launches the test runner in the interactive watch mode. See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Runs the tests once. Use `npm test -- --watch` while you work.
 
 ${hash}${hash}${hash} `npm run build`
 
-Builds the app for production to the `build` folder. It bundles React in production mode and optimizes the build for the best performance. See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Builds the app for production to the `build` folder. Variables come from `.env` and `.env.<mode>`; only `PUBLIC_URL` and `REACT_APP_*` reach the bundle.
 
 Furthermore, an AEM ClientLib is generated from the app using the [`aem-clientlib-generator`](https://github.com/wcm-io-frontend/aem-clientlib-generator) package.
 
 ${hash}${hash} Browser Support
 
-By default, this project uses [Browserslist](https://github.com/browserslist/browserslist)'s `defaults` option to identify target browsers. Additionally, it includes polyfills for modern language features to support older browsers (e.g. Internet Explorer 11). If supporting such browsers isn't a requirement, the polyfill dependencies and imports can be removed.
+By default, this project uses [Browserslist](https://github.com/browserslist/browserslist)'s `defaults` option to identify target browsers.
+
+${hash}${hash} Version Overrides
+
+`overrides` in `package.json` does two jobs:
+
+- Adobe's SPA packages declare React 16 as their peer. The overrides let them use this project's React instead. Adobe doesn't publish a class-based `Container` for a newer React, so test the editor after every React upgrade.
+- `css-what`, `glob`, `minimatch` and `test-exclude` replace versions with known vulnerabilities inside the build and test tools. Remove each one when `npm audit` stays clean without it.
 
 ${hash}${hash} Custom Model Client
 
@@ -47,12 +54,10 @@ The React app is configured to make use of [code splitting](https://webpack.js.o
 
 ```sh
 $ ls build/static/js
-2.5b77f553.chunk.js
-2.5b77f553.chunk.js.map
-main.cff1a559.chunk.js
-main.cff1a559.chunk.js.map
-runtime~main.a8a9905a.js
-runtime~main.a8a9905a.js.map
+118.7057820b.chunk.js
+118.7057820b.chunk.js.map
+main.2aa85893.js
+main.2aa85893.js.map
 ```
 
 Loading chunks only when they are required can improve the app performance significantly.
