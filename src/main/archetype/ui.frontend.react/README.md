@@ -10,18 +10,14 @@ In the project directory, you can run the following commands:
 
 ${hash}${hash}${hash} `npm start`
 
-Runs the app in development mode by proxying the JSON model from a local AEM instance running at http://localhost:4502. This assumes that the entire project has been deployed to AEM at least once (`mvn clean install -PautoInstallPackage` **in the project root**).
+Opens your AEM pages with the React code from this folder, without deploying. Needs AEM running at http://localhost:4502 with the whole project deployed once (`mvn clean install -PautoInstallSinglePackage` **in the project root**).
 
-After running `npm start` **in the `ui.frontend` directory**, your app will be automatically opened in your browser (at path http://localhost:3000/content/${appId}/${country}/${language}/home.html). If you make edits, the page will reload.
+Your browser opens `/content/${appId}/${country}/${language}/home.html` on the first free port from 3000 up (`PORT=3456 npm start` asks for another one). Change the path to open another page of the site.
 
-If you are getting errors related to CORS, you might want to configure AEM as follows:
-
-1. Navigate to the Configuration Manager (http://localhost:4502/system/console/configMgr)
-2. Open the configuration for "Adobe Granite Cross-Origin Resource Sharing Policy"
-3. Create a new configuration with the following additional values:
-   - Allowed Origins: http://localhost:3000
-   - Supported Headers: Authorization
-   - Allowed Methods: OPTIONS
+- The page model, images and ClientLibs come from AEM through this server. It signs in with `REACT_APP_AEM_AUTHORIZATION_HEADER` from `.env.development`, so AEM needs no CORS setup. It only listens on your own machine.
+- Saving a file updates the page. A file that only exports components updates in place and the page keeps its state; a file that calls `MapTo` or exports an edit config reloads the page.
+- Content changes made in AEM show after you reload the page.
+- Dialogs, policies, Sling Models and ClientLibs still need a deploy. So does testing in the page editor: this server shows the page as a visitor sees it.
 
 ${hash}${hash}${hash} `npm test`
 
@@ -43,10 +39,6 @@ ${hash}${hash} Version Overrides
 
 - Adobe's SPA packages declare React 16 as their peer. The overrides let them use this project's React instead. Adobe doesn't publish a class-based `Container` for a newer React, so test the editor after every React upgrade.
 - `css-what`, `glob`, `minimatch` and `test-exclude` replace versions with known vulnerabilities inside the build and test tools. Remove each one when `npm audit` stays clean without it.
-
-${hash}${hash} Custom Model Client
-
-For scenarios where the react application doesn't have access to the model json payload a request to AEM has to be made to fetch it. This may require a custom model client that can provide additional capabilities over the default one provided via the [`aem-spa-page-model-manager`](https://github.com/adobe/aem-spa-page-model-manager/blob/master/src/ModelClient.ts) such as authentication.
 
 ${hash}${hash} Code Splitting
 

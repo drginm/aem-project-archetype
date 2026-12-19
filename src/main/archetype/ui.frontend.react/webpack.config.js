@@ -1,4 +1,5 @@
 #[[const path = require('path');
+const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const webpack = require('webpack');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
@@ -6,6 +7,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const loadEnv = require('./utils/env');
+const freePort = require('./utils/free-port');
 
 /**
  * Writes asset-manifest.json. clientlib.config.js reads its "entrypoints" to decide which files
@@ -29,7 +31,7 @@ class AssetManifestPlugin {
   }
 }
 
-module.exports = (_, { mode }) => {
+module.exports = async (_, { mode }) => {
   const isProduction = mode === 'production';
   const env = loadEnv(mode);
   const publicUrl = env.PUBLIC_URL.replace(/\/$/, '');
@@ -48,7 +50,12 @@ module.exports = (_, { mode }) => {
     },
     module: {
       rules: [
-        { test: /\.js$/, include: path.resolve(__dirname, 'src'), use: 'babel-loader' },
+        {
+          test: /\.js$/,
+          include: path.resolve(__dirname, 'src'),
+          loader: 'babel-loader',
+          options: { plugins: isProduction ? [] : ['react-refresh/babel'] }
+        },
         {
           test: /\.css$/,
           use: [isProduction ? MiniCssExtractPlugin.loader : 'style-loader', 'css-loader']
@@ -78,20 +85,28 @@ module.exports = (_, { mode }) => {
           template: 'public/index.html',
           templateParameters: { ...env, PUBLIC_URL: publicUrl }
         }),
+      // Swaps an edited component in place, so the page keeps its state. Works for files that export only
+      // components; a file that calls MapTo, or exports an edit config, reloads the page instead.
+      !isProduction && new ReactRefreshWebpackPlugin({ overlay: false }),
       new AssetManifestPlugin()
     ].filter(Boolean),
     devServer: {
-      port: process.env.PORT || 3000,
+      // The first free port from 3000 up; `PORT=3456 npm start` asks for another one.
+      port: isProduction ? undefined : process.env.PORT || (await freePort(3000)),
+      // This machine only: the proxy below signs in to AEM, so it must not be open to the network.
+      host: 'localhost',
       static: false,
       historyApiFallback: { disableDotRule: true },
-      // Pages come from the SPA; everything else the dev server doesn't have comes from AEM.
+      // Pages come from the SPA; everything else the dev server doesn't have (page model, images,
+      // ClientLibs) comes from AEM. The browser only talks to the dev server, so AEM needs no CORS setup.
       proxy: [
         {
           context: (pathname, req) =>
             !pathname.startsWith('/static/') && !pathname.startsWith('/ws') &&
             !(req.headers.accept || '').includes('text/html'),
           target: env.REACT_APP_API_HOST,
-          changeOrigin: true
+          changeOrigin: true,
+          headers: { Authorization: env.REACT_APP_AEM_AUTHORIZATION_HEADER }
         }
       ]
     }

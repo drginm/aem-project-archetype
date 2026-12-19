@@ -4,17 +4,21 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Router } from 'react-router-dom';
 import App from './App';
-import LocalDevModelClient from './LocalDevModelClient';
 import './components/import-components';
 import './index.css';
 
-const modelManagerOptions = {};
-if(process.env.REACT_APP_PROXY_ENABLED) {
-    modelManagerOptions.modelClient = new LocalDevModelClient(process.env.REACT_APP_API_HOST);
-}
+// Without a page model there is nothing to render. Say what is missing instead of failing silently.
+const showModelError = (error) => {
+    const status = error && error.response ? `HTTP ${error.response.status}` : error;
+    const host = process.env.REACT_APP_API_HOST;
+    throw new Error(
+        `The page model didn't load (${status}).` +
+        (host ? ` Check that AEM is running at ${host} and that this project is deployed to it.` : '')
+    );
+};
 
 const renderApp = () => {
-    ModelManager.initialize(modelManagerOptions).then(pageModel => {
+    ModelManager.initialize().then(pageModel => {
         const history = createBrowserHistory();
         createRoot(document.getElementById('spa-root')).render(
             <Router history={history}>
@@ -28,10 +32,8 @@ const renderApp = () => {
                 />
             </Router>
         );
-    });
+    }, showModelError);
 };
-
-
 
 document.addEventListener('DOMContentLoaded', () => {
 
