@@ -5,7 +5,7 @@
 set -u
 S="${1:-${TMPDIR:-/tmp}/react-archetype-parity}"
 UPSTREAM="${2:-58}"
-export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}"
 SDK=2026.10.29251.20261029T165345Z-261100
 FORK="-DarchetypeCatalog=local -DarchetypeGroupId=io.github.drginm -DarchetypeArtifactId=aem-react-project-archetype -DarchetypeVersion=$(mvn -q -f "$(dirname "$0")/../pom.xml" help:evaluate -Dexpression=project.version -DforceStdout)"
 ADOBE="-DarchetypeGroupId=com.adobe.aem -DarchetypeArtifactId=aem-project-archetype -DarchetypeVersion=$UPSTREAM"

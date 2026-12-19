@@ -27,7 +27,7 @@ Every other option (`general`, `none`, CIF, Forms, AEM 6.5) generates exactly wh
 ## Generate
 
 ```bash
-git clone <this repo> && cd aem-react-archetype
+git clone https://github.com/drginm/aem-project-archetype.git aem-react-archetype && cd aem-react-archetype
 mvn clean install -DskipTests -Darchetype.test.skip=true      # installs the archetype locally
 
 mvn -B org.apache.maven.plugins:maven-archetype-plugin:3.3.1:generate \
@@ -72,6 +72,7 @@ Then build the generated project for both targets: `CI=true mvn clean install` a
 
 ## Taking a new Adobe release
 
+0. Once per clone: `git remote add upstream https://github.com/adobe/aem-project-archetype.git`.
 1. `git fetch upstream --tags && git merge aem-project-archetype-<n>`. Conflicts land in the shared
    templates PR #1339 touched; keep Adobe's change and the `#if react` block next to it.
 2. Bump `<version>` to `<n>.1-SNAPSHOT`, install, then run the three checks above with
