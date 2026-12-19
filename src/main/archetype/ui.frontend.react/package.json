@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "webpack serve --mode development --open",
-    "build": "webpack --mode production && node utils/check-bundle.js && clientlib --verbose",
+    "build": "webpack --mode production && node utils/check-bundle.js && node utils/bundle-sizes.js && clientlib --verbose",
     "test": "jest",
     "sync": "aemsync -w ../ui.apps/src/main/content"
   },
@@ -71,6 +71,9 @@
     "testEnvironment": "jsdom",
     "setupFilesAfterEnv": [
       "<rootDir>/src/setupTests.js"
+    ],
+    "modulePaths": [
+      "<rootDir>/src"
     ],
     "moduleNameMapper": {
       "\\.css$": "<rootDir>/utils/style-stub.js"

@@ -27,7 +27,13 @@ ${hash}${hash}${hash} `npm run build`
 
 Builds the app for production to the `build` folder. Variables come from `.env` and `.env.<mode>`; only `PUBLIC_URL` and `REACT_APP_*` reach the bundle.
 
+The build ends with the gzipped size of each file. Run it before and after you add a library to see what the library costs.
+
 Furthermore, an AEM ClientLib is generated from the app using the [`aem-clientlib-generator`](https://github.com/wcm-io-frontend/aem-clientlib-generator) package.
+
+${hash}${hash} Source Files
+
+Components can be `.js` or `.jsx` files. Imports can start from `src`: `import Text from 'components/Text/Text'` works from any folder, in the app and in the tests.
 
 ${hash}${hash} Browser Support
 

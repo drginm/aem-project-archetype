@@ -48,10 +48,15 @@ module.exports = async (_, { mode }) => {
       chunkFilename: `static/js/[name]${hash}.chunk.js`,
       clean: true
     },
+    resolve: {
+      extensions: ['.js', '.jsx', '.json'],
+      // Lets a file import 'components/Text/Text' from src. Jest has the same setting (modulePaths).
+      modules: ['node_modules', path.resolve(__dirname, 'src')]
+    },
     module: {
       rules: [
         {
-          test: /\.js$/,
+          test: /\.jsx?$/,
           include: path.resolve(__dirname, 'src'),
           loader: 'babel-loader',
           options: { plugins: isProduction ? [] : ['react-refresh/babel'] }
