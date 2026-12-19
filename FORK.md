@@ -20,6 +20,9 @@ Archetype 57's React project, upgraded:
 - Four components, each with a Sling Model, a component node and React code:
   **Basic Container** and **Carousel** (SPA containers), **Profile Card** (every dialog value shape:
   string, boolean, list, list of objects) and **Disclosure** (local state with `useState`).
+- Scripts run react-scripts through CRACO (`craco.config.js`), so ESM packages that import
+  `react/jsx-runtime` (Radix, shadcn/ui) build on React 16. Without such packages the built bundle is
+  byte-identical to plain react-scripts.
 - Archetype 58's own changes (Oak index management, Dispatcher filters, package types).
 
 Every other option (`general`, `none`, CIF, Forms, AEM 6.5) generates exactly what Adobe's 58 does.
@@ -42,6 +45,11 @@ Then in the project: `mvn clean install -PautoInstallSinglePackage` (SDK) or add
 
 **React requires** `aemVersion=cloud` (6.5 LTS is the `-Daem.target=lts` build profile),
 `enableSSR=n` and `precompiledScripts=n`. Other combinations stop with a message.
+
+**Policies install once.** `ui.content` installs `/conf/<appId>` in `merge` mode (Adobe's default), so
+the first deploy creates the Basic Container policy, and later deploys neither change it nor add it
+back if it is missing. To take a policy change from source on a local instance, delete
+`/conf/<appId>` and deploy again (this also drops template edits made in AEM).
 
 ## How the fork is built
 
