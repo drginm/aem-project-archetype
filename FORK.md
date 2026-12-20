@@ -67,7 +67,8 @@ Rules that keep upstream merges small:
   projects get are removed by `archetype-post-generate.groovy` otherwise.
 - React-only files are Velocity unparsed blocks (`#[[ … ]]#`): JSX template literals and HTL `${…}`
   pass through, and the app values come in as `]]#${appId}#[[`.
-- Adobe's README stays untouched; this file is the fork's documentation.
+- Adobe's README stays untouched; this file is the fork's documentation. GitHub shows `.github/README.md` first, so that is
+  the fork's landing page.
 
 ## Checks
 
@@ -85,7 +86,7 @@ Then build the generated project for both targets: `CI=true mvn clean install` a
 0. Once per clone: `git remote add upstream https://github.com/adobe/aem-project-archetype.git`.
 1. `git fetch upstream --tags && git merge aem-project-archetype-<n>`. Conflicts land in the shared
    templates PR #1339 touched; keep Adobe's change and the `#if react` block next to it.
-2. Bump `<version>` to `<n>.1.0` (and the versions in this file), install, then run the three checks above with
+2. Bump `<version>` to `<n>.1.0` (and the versions in this file and in `.github/README.md`), install, then run the three checks above with
    `scripts/compare-adobe.sh <dir> <n>`.
 3. Regenerate the course starter's `archetype` branch from the fork and merge it into the starter
    (see the starter's `archetype-update` skill).
