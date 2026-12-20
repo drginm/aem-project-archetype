@@ -20,7 +20,7 @@
 
     <groupId>io.github.drginm</groupId>
     <artifactId>aem-react-project-archetype</artifactId>
-    <version>58.1-SNAPSHOT</version>
+    <version>58.1.0</version>
     <packaging>maven-archetype</packaging>
 
     <name>AEM Multi-Module Archetype, React SPA (community fork of 58)</name>

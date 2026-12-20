@@ -32,13 +32,13 @@ Every other option (`general`, `none`, CIF, Forms, AEM 6.5) generates exactly wh
 ## Generate
 
 ```bash
-git clone https://github.com/drginm/aem-project-archetype.git aem-react-archetype && cd aem-react-archetype
+git clone --depth 1 --branch react-58.1.0 https://github.com/drginm/aem-project-archetype.git aem-react-archetype && cd aem-react-archetype
 mvn clean install -DskipTests -Darchetype.test.skip=true      # installs the archetype locally
 
 mvn -B org.apache.maven.plugins:maven-archetype-plugin:3.3.1:generate \
   -DarchetypeCatalog=local \
   -DarchetypeGroupId=io.github.drginm -DarchetypeArtifactId=aem-react-project-archetype \
-  -DarchetypeVersion=58.1-SNAPSHOT \
+  -DarchetypeVersion=58.1.0 \
   -DappTitle="My Site" -DappId=mysite -DgroupId=com.mysite \
   -DfrontendModule=react -DaemVersion=cloud -DincludeExamples=y
 ```
@@ -85,7 +85,9 @@ Then build the generated project for both targets: `CI=true mvn clean install` a
 0. Once per clone: `git remote add upstream https://github.com/adobe/aem-project-archetype.git`.
 1. `git fetch upstream --tags && git merge aem-project-archetype-<n>`. Conflicts land in the shared
    templates PR #1339 touched; keep Adobe's change and the `#if react` block next to it.
-2. Bump `<version>` to `<n>.1-SNAPSHOT`, install, then run the three checks above with
+2. Bump `<version>` to `<n>.1.0` (and the versions in this file), install, then run the three checks above with
    `scripts/compare-adobe.sh <dir> <n>`.
 3. Regenerate the course starter's `archetype` branch from the fork and merge it into the starter
    (see the starter's `archetype-update` skill).
+4. Tag the release `react-<version>` and push the branch and the tag. Never move a published tag:
+   a fix gets the next version.
